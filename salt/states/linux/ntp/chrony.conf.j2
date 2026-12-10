@@ -1,9 +1,6 @@
-{% set servers = salt['pillar.get']('timeservers', ['0.pool.ntp.org', '1.pool.ntp.org']) -%}
-# Use public servers from the pool.ntp.org project.
-# Please consider joining the pool (https://www.pool.ntp.org/join.html).
-{% for server in servers -%}
-    server {{ server }} iburst
-{% endfor -%}
+# Managed by Salt
+# Load time sources from *.sources files in this directory.
+sourcedir {{ chrony_sources_dir | default('/etc/chrony/sources.d') }}
 
 # Record the rate at which the system clock gains/losses time.
 driftfile /var/lib/chrony/drift

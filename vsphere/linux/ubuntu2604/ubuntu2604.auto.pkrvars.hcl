@@ -38,7 +38,7 @@ build_guestos_type              = "ubuntu64Guest"
 build_guestos_language          = "en_GB"
 build_guestos_keyboard          = "gb"
 build_guestos_timezone          = "UTC"
-build_guestos_packages          = [ "wtmpdb" ]
+build_guestos_packages          = [ "wtmpdb", "p11-kit" ]
 
 # Timeout Settings
 build_ip_timeout                = "5m"

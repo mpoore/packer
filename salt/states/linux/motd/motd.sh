@@ -13,7 +13,6 @@ UPTIME=$(uptime -p | awk '{$1=""; print substr($0,2)}')
 LAST_LOGIN=$(last -n 1 $USER | head -n 1 | awk '{ print $3, $4, $5, $6 }')
 LOAD=$(uptime | awk '{print $9,$10,$11}' | sed 's/,//g')
 
-clear
 echo "  ***************************************************************************"
 echo "  * Unauthorized access to this system is prohibited.                       *"
 echo "  * Only authorized users may access this system.                           *"

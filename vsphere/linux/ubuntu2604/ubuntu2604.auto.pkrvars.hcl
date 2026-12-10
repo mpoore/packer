@@ -1,6 +1,6 @@
 # ----------------------------------------------------------------------------
 # Name:         ubuntu2604.auto.pkrvars.hcl
-# Description:  Required vSphere variables for Ubuntu 26.04 LTS Packer builds
+# Description:  Required vSphere variables for Ubuntu 26.04.1 LTS builds
 # Author:       Michael Poore (@mpoore)
 # URL:          https://github.com/mpoore/packer
 # ----------------------------------------------------------------------------

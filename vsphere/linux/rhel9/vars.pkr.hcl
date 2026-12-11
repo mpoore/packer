@@ -79,15 +79,15 @@ variable "build_configmgmt_key" {
     sensitive   = true
     default     = ""
 }
-variable "rhsm_user" {
+variable "rhsm_org" {
     type        = string
-    description = "RedHat Subscription Manager username"
+    description = "RedHat Subscription Manager organisation"
     sensitive   = true
     default     = ""
 }
-variable "rhsm_pass" {
+variable "rhsm_key" {
     type        = string
-    description = "RedHat Subscription Manager password"
+    description = "RedHat Subscription Manager activation key"
     sensitive   = true
     default     = ""
 }

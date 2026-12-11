@@ -9,14 +9,14 @@
 #                           Packer Configuration                             #
 # -------------------------------------------------------------------------- #
 packer {
-    required_version = ">= 1.15.4"
+    required_version = ">= 1.16.3"
     required_plugins {
         vsphere = {
-            version = ">= 2.2.0"
+            version = ">= 2.5.1"
             source  = "github.com/vmware/vsphere"
         }
         salt = {
-            version = ">= 0.6.0"
+            version = ">= 0.7.0"
             source  = "github.com/mpoore/salt"
         }
     }

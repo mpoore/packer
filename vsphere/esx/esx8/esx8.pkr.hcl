@@ -108,7 +108,8 @@ source "vsphere-iso" "esx8" {
     ssh_username                = var.admin_username
     ssh_password                = var.admin_password
     ssh_timeout                 = var.build_ssh_timeout
-    shutdown_command            = "esxcli system maintenanceMode set -e true -t 0; esxcli system shutdown poweroff -d 10 -r \"Packer Shutdown\"; esxcli system maintenanceMode set -e false -t 0"
+    #shutdown_command            = "esxcli system maintenanceMode set -e true -t 60 && esxcli system shutdown poweroff -r 'Packer Shutdown'"
+    shutdown_command            = "esxcli system shutdown poweroff -r 'Packer Shutdown'"
     shutdown_timeout            = var.build_shutdown_timeout
 }
 

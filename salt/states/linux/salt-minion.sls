@@ -17,6 +17,19 @@
   {% set service_name = "salt-minion" %}
 {% endif %}
 
+# Retrieve Salt Master (if supplied)
+{% set salt_master = salt['environ.get']('SALT_MASTER', '') %}
+
+# Configure salt-master (if supplied)
+{% if salt_master }
+salt_master_conf:
+  file.managed:
+    - name: {{ minion_path }}/minion.d/master.conf
+    - contents: |
+        master: {{ salt_master }}
+    - order: 99990
+{% endif %}
+
 # Create systemd override directory for salt-minion
 salt_minion_override_dir:
   file.directory:

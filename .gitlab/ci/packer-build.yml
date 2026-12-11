@@ -16,6 +16,7 @@ variables:
     - export PKR_VAR_rhsm_org="$rhsm_org"
     - export PKR_VAR_rhsm_user="$rhsm_user"
     - export PKR_VAR_rhsm_pass="$rhsm_pass"
+    - export PKR_VAR_salt_master="$salt_master"
     - export PKR_VAR_salt_version="$salt_version"
     - export PKR_VAR_skip_windows_update="$skip_windows_update"
     - export PKR_VAR_vcenter_server="$vcenter_server"

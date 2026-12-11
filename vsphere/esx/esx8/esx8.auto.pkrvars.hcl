@@ -40,8 +40,8 @@ build_guestos_timezone          = ""
 
 # Build Settings
 build_ip_timeout                = "30m"
-build_ssh_timeout               = "5m"
-build_shutdown_timeout          = "5m"
+build_ssh_timeout               = "10m"
+build_shutdown_timeout          = "10m"
 
 # Provisioner Settings
 script_files                    = []

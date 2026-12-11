@@ -21,7 +21,7 @@
 {% set salt_master = salt['environ.get']('SALT_MASTER', '') %}
 
 # Configure salt-master (if supplied)
-{% if salt_master }
+{% if salt_master %}
 salt_master_conf:
   file.managed:
     - name: {{ minion_path }}/minion.d/master.conf

@@ -82,7 +82,7 @@ variable "build_configmgmt_key" {
 variable "rhsm_org" {
     type        = string
     description = "RedHat Subscription Manager organisation"
-    sensitive   = true
+    sensitive   = false
     default     = ""
 }
 variable "rhsm_key" {

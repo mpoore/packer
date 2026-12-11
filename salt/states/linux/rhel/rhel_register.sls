@@ -13,4 +13,10 @@ register_with_subscription_manager:
         attempts: 3
         interval: 30
     - order: first
+
+dump_rhsm_log:
+  cmd.run:
+    - name: tail -n 60 /var/log/rhsm/rhsm.log
+    - onfail:
+      - cmd: register_with_subscription_manager
 {% endif %}

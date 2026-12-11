@@ -79,15 +79,15 @@ variable "build_configmgmt_key" {
     sensitive   = true
     default     = ""
 }
-variable "rhsm_user" {
+variable "rhsm_org" {
     type        = string
-    description = "RedHat Subscription Manager username"
-    sensitive   = true
+    description = "RedHat Subscription Manager organisation"
+    sensitive   = false
     default     = ""
 }
-variable "rhsm_pass" {
+variable "rhsm_key" {
     type        = string
-    description = "RedHat Subscription Manager password"
+    description = "RedHat Subscription Manager activation key"
     sensitive   = true
     default     = ""
 }
@@ -376,6 +376,11 @@ variable "inline_cmds" {
     type        = list(string)
     description = "List of OS commands to execute"
     default     = []
+}
+variable "salt_master" {
+    type        = string
+    description = "The Salt Master to configure in the Minion"
+    default     = ""
 }
 variable "salt_version" {
     type        = string

@@ -6,14 +6,14 @@
 # ----------------------------------------------------------------------------
 
 # ISO Settings
-os_iso_file                     = "rhel-10.2-x86_64-dvd.iso"
+os_iso_file                     = "rhel-10.3-x86_64-dvd.iso"
 os_iso_path                     = "os/redhat/10"
 
 # OS Meta Data
 meta_os_family                  = "Linux"
 meta_os_type                    = "Server"
 meta_os_vendor                  = "RedHat"
-meta_os_version                 = "10.2"
+meta_os_version                 = "10.3"
 
 # VM Hardware Settings
 vm_hardware_version             = 22
@@ -38,7 +38,7 @@ build_guestos_type              = "rhel10_64Guest"
 build_guestos_language          = "en_GB"
 build_guestos_keyboard          = "gb"
 build_guestos_timezone          = "UTC"
-build_guestos_packages          = []
+build_guestos_packages          = [ "openssl", "bind-utils" ]
 
 # Timeout Settings
 build_ip_timeout                = "30m"

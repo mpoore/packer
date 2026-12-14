@@ -15,7 +15,6 @@ include:
 # the *build_matrix anchor below so it only appears once. check-build-matrix.sh
 # fails the pipeline if this list and the vsphere/ tree drift apart.
 .build_matrix: &build_matrix
-  - vsphere/esx/esx8
   - vsphere/linux/centos9
   - vsphere/linux/centos10
   - vsphere/linux/rhel9

@@ -377,6 +377,11 @@ variable "inline_cmds" {
     description = "List of OS commands to execute"
     default     = []
 }
+variable "salt_master" {
+    type        = string
+    description = "The Salt Master to configure in the Minion"
+    default     = ""
+}
 variable "salt_version" {
     type        = string
     description = "The version of the Salt Minion to install / pin, e.g. 3006.23"

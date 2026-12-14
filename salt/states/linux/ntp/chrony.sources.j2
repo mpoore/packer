@@ -1,0 +1,5 @@
+{% set servers = salt['pillar.get']('timeservers', ['0.pool.ntp.org', '1.pool.ntp.org']) -%}
+# Managed by Salt - time sources for chronyd
+{% for server in servers -%}
+server {{ server }} iburst
+{% endfor -%}

@@ -9,14 +9,14 @@
 #                           Packer Configuration                             #
 # -------------------------------------------------------------------------- #
 packer {
-    required_version = ">= 1.15.4"
+    required_version = ">= 1.16.3"
     required_plugins {
         vsphere = {
-            version = ">= 2.2.0"
+            version = ">= 2.5.1"
             source  = "github.com/vmware/vsphere"
         }
         salt = {
-            version = ">= 0.6.0"
+            version = ">= 0.7.0"
             source  = "github.com/mpoore/salt"
         }
     }
@@ -132,7 +132,7 @@ build {
     provisioner "salt" {
         state_tree          = var.state_tree
         pillar_tree         = var.pillar_tree
-        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }", "ROOTPEMFILES=${ var.root_pem_files }", "ISSUINGPEMFILES=${ var.issuing_pem_files }" ]
+        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }", "SALT_MASTER=${ var.salt_master }", "ROOTPEMFILES=${ var.root_pem_files }", "ISSUINGPEMFILES=${ var.issuing_pem_files }" ]
     }
 
     post-processor "manifest" {

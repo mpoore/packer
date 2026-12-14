@@ -6,14 +6,14 @@
 # ----------------------------------------------------------------------------
 
 # ISO Settings
-os_iso_file                     = "Rocky-9.8-x86_64-dvd.iso"
+os_iso_file                     = "Rocky-9.9-x86_64-dvd.iso"
 os_iso_path                     = "os/rocky/9"
 
 # OS Meta Data
 meta_os_family                  = "Linux"
 meta_os_type                    = "Server"
 meta_os_vendor                  = "Rocky"
-meta_os_version                 = "9.8"
+meta_os_version                 = "9.9"
 
 # VM Hardware Settings
 vm_hardware_version             = 22
@@ -38,7 +38,7 @@ build_guestos_type              = "rockylinux_64Guest"
 build_guestos_language          = "en_GB"
 build_guestos_keyboard          = "gb"
 build_guestos_timezone          = "UTC"
-build_guestos_packages          = [ "openssl" ]
+build_guestos_packages          = [ "openssl", "bind-utils" ]
 
 # Timeout Settings
 build_ip_timeout                = "45m"

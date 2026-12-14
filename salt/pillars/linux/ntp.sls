@@ -5,5 +5,5 @@
 # URL:          https://github.com/mpoore/packer
 # ----------------------------------------------------------------------------
 timeservers:
-  - 172.25.0.17
-  - 172.25.0.18
+  - tick.mpoore.cloud
+  - tock.mpoore.cloud

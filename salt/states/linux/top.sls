@@ -14,6 +14,7 @@ base:
     - hardening
     - motd
     - ntp
+    - systemd_ssh
     - issue
     - cloud-init
     - salt-minion

@@ -1,19 +1,19 @@
 # ----------------------------------------------------------------------------
 # Name:         ubuntu2604.auto.pkrvars.hcl
-# Description:  Required vSphere variables for Ubuntu 26.04 LTS Packer builds
+# Description:  Required vSphere variables for Ubuntu 26.04.1 LTS builds
 # Author:       Michael Poore (@mpoore)
 # URL:          https://github.com/mpoore/packer
 # ----------------------------------------------------------------------------
 
 # ISO Settings
-os_iso_file                     = "ubuntu-26.04-live-server-amd64.iso"
+os_iso_file                     = "ubuntu-26.04.1-live-server-amd64.iso"
 os_iso_path                     = "os/ubuntu/26"
 
 # OS Meta Data
 meta_os_family                  = "Linux"
 meta_os_type                    = "Server"
 meta_os_vendor                  = "Ubuntu"
-meta_os_version                 = "26.04 LTS"
+meta_os_version                 = "26.04.1 LTS"
 
 # VM Hardware Settings
 vm_hardware_version             = 22
@@ -38,7 +38,7 @@ build_guestos_type              = "ubuntu64Guest"
 build_guestos_language          = "en_GB"
 build_guestos_keyboard          = "gb"
 build_guestos_timezone          = "UTC"
-build_guestos_packages          = []
+build_guestos_packages          = [ "wtmpdb", "p11-kit" ]
 
 # Timeout Settings
 build_ip_timeout                = "5m"

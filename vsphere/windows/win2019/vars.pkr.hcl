@@ -382,11 +382,6 @@ variable "salt_master" {
     description = "The Salt Master to configure in the Minion"
     default     = ""
 }
-variable "salt_version" {
-    type        = string
-    description = "The version of the Salt Minion to install / pin, e.g. 3006.23"
-    default     = ""
-}
 variable "state_files" {
     type        = list(string)
     description = "List of Salt States to apply"

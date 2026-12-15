@@ -114,16 +114,12 @@ ${package}
 ### the final Salt Minion check sets the exit status: anything else that fails
 ### is recorded in /root/ks-post.log but does not stop the build.
 %post --erroronfail --log=/root/ks-post.log
-### Install Salt Minion from the Salt Project repo only (its dependencies were
-### installed from the DVD above). salt-repo-latest carries every release, so
-### any salt_version can be pinned; retried in case of a transient failure.
+### Install the latest Salt Minion from the Salt Project repo only (its
+### dependencies were installed from the DVD above); retried in case of a
+### transient failure.
 curl -fsSL --retry 5 https://github.com/saltstack/salt-install-guide/releases/latest/download/salt.repo -o /etc/yum.repos.d/salt.repo
 for attempt in 1 2 3; do
-%{ if salt_version != "" ~}
-  dnf install -y --disablerepo='*' --enablerepo=salt-repo-latest salt-${salt_version} salt-minion-${salt_version} && break
-%{ else ~}
   dnf install -y --disablerepo='*' --enablerepo=salt-repo-latest salt-minion && break
-%{ endif ~}
   sleep 30
 done
 

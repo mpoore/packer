@@ -40,7 +40,6 @@ locals {
                                         build_guestos_keyboard      = var.build_guestos_keyboard
                                         build_guestos_timezone      = var.build_guestos_timezone
                                         build_windows_image         = "SERVERSTANDARDCORE"
-                                        salt_version                = var.salt_version
                                         skip_windows_update         = var.skip_windows_update
                                     })
                                   }
@@ -54,7 +53,6 @@ locals {
                                         build_guestos_keyboard      = var.build_guestos_keyboard
                                         build_guestos_timezone      = var.build_guestos_timezone
                                         build_windows_image         = "SERVERSTANDARD"
-                                        salt_version                = var.salt_version
                                         skip_windows_update         = var.skip_windows_update
                                     })
                                   }

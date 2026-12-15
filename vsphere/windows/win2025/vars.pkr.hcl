@@ -377,6 +377,11 @@ variable "inline_cmds" {
     description = "List of OS commands to execute"
     default     = []
 }
+variable "salt_master" {
+    type        = string
+    description = "The Salt Master to configure in the Minion"
+    default     = ""
+}
 variable "salt_version" {
     type        = string
     description = "The version of the Salt Minion to install / pin, e.g. 3006.23"
@@ -425,11 +430,6 @@ variable "build_branch" {
 variable "build_pkiserver" {
     type        = string
     description = "Base URL for acquiring SSL certificates"
-    default     = ""
-}
-variable "winupdate_source" {
-    type        = string
-    description = "Base URL of the offline Windows Update repository (e.g. http://winupdate.example.com). Empty means use online Windows Update."
     default     = ""
 }
 variable "skip_windows_update" {

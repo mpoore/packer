@@ -3,11 +3,11 @@
     to progress Packer.io builds.
 
     - Switch network to Private (required for WinRM)
-    - Install Windows Updates silently
+    - Install Windows Updates silently (no reboot; Packer restarts the VM
+      with the windows-restart provisioner before Salt runs)
+    - Install the Salt Minion
     - Configure WinRM for remote management
     - Allow WinRM in Windows Firewall
-    - Reset AutoLogonCount (known issue workaround)
-    - Trigger single reboot at the end
 
     Name:         scripts/windows/windows-setup.ps1
     Author:       Michael Poore (@mpoore)
@@ -129,7 +129,7 @@ try {
             Install-Module PSWindowsUpdate -Confirm:$false -Force
             Write-Log "Installing Windows Updates (online)..."
             Get-WindowsUpdate -MicrosoftUpdate -Install -IgnoreUserInput -AcceptAll -IgnoreReboot | Out-File -FilePath 'C:\windowsupdate.log' -Append
-            Write-Log "Windows Updates installed. (Reboot will be forced at end of script)"
+            Write-Log "Windows Updates installed. (Reboot pending; Packer restarts the VM before Salt provisioning)"
         }
         catch {
             Write-LogException -Context "Online Windows Update failed. Continuing build..." -ErrorRecord $_

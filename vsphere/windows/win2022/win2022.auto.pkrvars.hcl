@@ -6,7 +6,7 @@
 # ----------------------------------------------------------------------------
 
 # ISO Settings
-os_iso_file                     = "en-us_windows_server_2022_updated_june_2026_x64_dvd_dda28eeb.iso"
+os_iso_file                     = "en-us_windows_server_2022_updated_nov_2026_x64_dvd_2fd3d7d1.iso"
 os_iso_path                     = "os/microsoft/server/2022"
 
 # OS Meta Data
@@ -43,9 +43,9 @@ build_guestos_timezone          = "GMT Standard Time"
 
 # Timeout Settings
 build_ip_timeout                = "30m"
-build_winrm_timeout             = "45m"
+build_winrm_timeout             = "90m"
 build_shutdown_timeout          = "30m"
 
 # Provisioner Settings
 state_tree                      = "salt/states/windows"
-pillar_tree                     = "salt/pillars"
+pillar_tree                     = "salt/pillars/windows"

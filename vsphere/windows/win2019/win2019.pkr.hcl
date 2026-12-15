@@ -9,14 +9,14 @@
 #                           Packer Configuration                             #
 # -------------------------------------------------------------------------- #
 packer {
-    required_version = ">= 1.15.4"
+    required_version = ">= 1.16.3"
     required_plugins {
         vsphere = {
-            version = ">= 2.2.0"
+            version = ">= 2.5.1"
             source  = "github.com/vmware/vsphere"
         }
         salt = {
-            version = ">= 0.6.0"
+            version = ">= 0.7.0"
             source  = "github.com/mpoore/salt"
         }
     }
@@ -41,7 +41,6 @@ locals {
                                         build_guestos_timezone      = var.build_guestos_timezone
                                         build_windows_image         = "SERVERSTANDARDCORE"
                                         salt_version                = var.salt_version
-                                        winupdate_source            = var.winupdate_source
                                         skip_windows_update         = var.skip_windows_update
                                     })
                                   }
@@ -56,7 +55,6 @@ locals {
                                         build_guestos_timezone      = var.build_guestos_timezone
                                         build_windows_image         = "SERVERSTANDARD"
                                         salt_version                = var.salt_version
-                                        winupdate_source            = var.winupdate_source
                                         skip_windows_update         = var.skip_windows_update
                                     })
                                   }
@@ -208,11 +206,18 @@ build {
     sources                 = [ "source.vsphere-iso.win2019stddexp",
                                 "source.vsphere-iso.win2019stdcore" ]
     
+    # Restart so updates installed by windows-setup.ps1 complete, and any that
+    # only become applicable afterwards are picked up by the Salt updates state
+    provisioner "windows-restart" {
+        restart_timeout     = "30m"
+    }
+
     # Salt State provisioning
     provisioner "salt" {
+        pause_before        = "5m"
         state_tree          = var.state_tree
         pillar_tree         = var.pillar_tree
-        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }" ]
+        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }", "SALT_MASTER=${ var.salt_master }", "ROOTPEMFILES=${ var.root_pem_files }", "ISSUINGPEMFILES=${ var.issuing_pem_files }", "SKIPWINDOWSUPDATE=${ var.skip_windows_update }" ]
     }
 
     post-processor "manifest" {

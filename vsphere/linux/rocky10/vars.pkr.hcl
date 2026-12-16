@@ -79,18 +79,6 @@ variable "build_configmgmt_key" {
     sensitive   = true
     default     = ""
 }
-variable "rhsm_user" {
-    type        = string
-    description = "RedHat Subscription Manager username"
-    sensitive   = true
-    default     = ""
-}
-variable "rhsm_pass" {
-    type        = string
-    description = "RedHat Subscription Manager password"
-    sensitive   = true
-    default     = ""
-}
 
 # -------------------------------------------------------------------------- #
 # 2. VMware vCenter Configuration

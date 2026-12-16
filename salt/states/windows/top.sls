@@ -8,7 +8,6 @@
 base:
   'kernel:Windows':
     - match: grain
-    - updates
     - certificates
     - hibernation
     - hardening

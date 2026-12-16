@@ -204,8 +204,23 @@ build {
     sources                 = [ "source.vsphere-iso.win2022stddexp",
                                 "source.vsphere-iso.win2022stdcore" ]
     
-    # Restart so updates installed by windows-setup.ps1 complete, and any that
-    # only become applicable afterwards are picked up by the Salt updates state
+    # Restart so updates installed by windows-setup.ps1 complete
+    provisioner "windows-restart" {
+        restart_timeout     = "30m"
+    }
+
+    # Second Windows Update pass, for anything that only became applicable
+    # once the first pass completed. Kept out of the Salt run because
+    # installing updates can drop the WinRM connection: the update task keeps
+    # running in the guest, and a retry waits for it to finish.
+    provisioner "powershell" {
+        pause_before        = "5m"
+        script              = "scripts/windows/windows-update.ps1"
+        environment_vars    = [ "SKIPWINDOWSUPDATE=${ var.skip_windows_update }" ]
+        max_retries         = 5
+    }
+
+    # Restart so those updates complete before Salt runs
     provisioner "windows-restart" {
         restart_timeout     = "30m"
     }
@@ -215,7 +230,7 @@ build {
         pause_before        = "5m"
         state_tree          = var.state_tree
         pillar_tree         = var.pillar_tree
-        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }", "SALT_MASTER=${ var.salt_master }", "ROOTPEMFILES=${ var.root_pem_files }", "ISSUINGPEMFILES=${ var.issuing_pem_files }", "SKIPWINDOWSUPDATE=${ var.skip_windows_update }" ]
+        environment_vars    = [ "BUILDVERSION=${ local.build_version }", "BUILDDATE=${ local.build_date }", "BUILDBRANCH=${ var.build_branch }", "SALT_MASTER=${ var.salt_master }", "ROOTPEMFILES=${ var.root_pem_files }", "ISSUINGPEMFILES=${ var.issuing_pem_files }" ]
     }      
     
     post-processor "manifest" {

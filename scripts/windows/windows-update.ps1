@@ -1,21 +1,38 @@
 <#
     Install Windows Updates as SYSTEM via a scheduled task, and wait for the
-    result. Called by salt/states/windows/updates/init.sls.
+    result. Run by a Packer powershell provisioner, followed by a
+    windows-restart, before Salt provisioning.
+
+    windows-setup.ps1 installs updates at first logon; this second pass picks
+    up anything that only became applicable once those completed (e.g. a
+    servicing stack or .NET update that depends on the cumulative update).
+    Skipped when SKIPWINDOWSUPDATE=true (from the skip_windows_update
+    variable).
 
     The Windows Update Agent rejects download / install calls made from a
     remote (WinRM) logon session with E_ACCESSDENIED (0x80070005). A scheduled
     task running as SYSTEM is a local session, so it is allowed.
 
+    Installing updates can restart services or the network and drop the WinRM
+    connection this script waits on. The task itself carries on regardless,
+    and the provisioner's max_retries runs this script again: if the task is
+    still running, the script waits for it rather than starting another.
+
     Installs software updates from Microsoft Update (as windows-setup.ps1
     does) excluding drivers, and does not reboot. Exits with the task's result
-    so that Salt reports a failure.
+    so that Packer reports a failure.
 
-    Name:         salt/states/windows/updates/windows-update.ps1
+    Name:         scripts/windows/windows-update.ps1
     Author:       Michael Poore (@mpoore)
     URL:          https://github.com/mpoore/packer
 #>
 
 $ErrorActionPreference = 'Stop'
+
+if ($env:SKIPWINDOWSUPDATE -in @('true', '1', 'yes')) {
+    Write-Output "Skipping Windows Update (SKIPWINDOWSUPDATE=$env:SKIPWINDOWSUPDATE)."
+    exit 0
+}
 
 $taskName = 'PackerWindowsUpdate'
 $logFile  = 'C:\Windows\Temp\packer-windows-update.log'
@@ -43,20 +60,32 @@ catch {
 
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($taskScript))
 
-Remove-Item -Path $logFile -Force -ErrorAction SilentlyContinue
+$existing = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 
-$action    = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encoded"
-$principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
-$settings  = New-ScheduledTaskSettingsSet -ExecutionTimeLimit $timeout -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+if ($existing -and $existing.State -eq 'Running') {
+    # A previous attempt lost its WinRM connection while the task carried on:
+    # wait for that run instead of starting another
+    $started = ($existing | Get-ScheduledTaskInfo).LastRunTime
+    Write-Output "Scheduled task '$taskName' is already running (started $started); waiting for it to finish."
+}
+else {
+    Remove-Item -Path $logFile -Force -ErrorAction SilentlyContinue
 
-# -Force replaces any task left by an earlier run, resetting its run history
-Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+    $action    = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encoded"
+    $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    $settings  = New-ScheduledTaskSettingsSet -ExecutionTimeLimit $timeout -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 
-$exitCode = 1
-try {
+    # -Force replaces any finished task left by an earlier run, resetting its
+    # run history
+    Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+
     $started = Get-Date
     Start-ScheduledTask -TaskName $taskName
     Write-Output "Started scheduled task '$taskName' to install Windows Updates as SYSTEM."
+}
+
+$exitCode = 1
+try {
 
     # Wait until the task has run (LastRunTime moves past the start time) and
     # is no longer running. A newly registered task's LastRunTime is in 1999.

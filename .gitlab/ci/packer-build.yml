@@ -4,6 +4,9 @@ variables:
 .packer_build:
   stage: build
   image: $PACKER_CI_IMAGE
+  # Windows Server 2019 builds (core + desktop in one job) can run for hours.
+  # The runner's maximum timeout still caps this.
+  timeout: 3h
   before_script:
     - .gitlab/ci/report-image-info.sh "$PACKER_CI_IMAGE"
     - export PKR_VAR_vcenter_username="$vcenter_username"

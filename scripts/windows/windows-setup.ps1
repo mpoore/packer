@@ -3,11 +3,11 @@
     to progress Packer.io builds.
 
     - Switch network to Private (required for WinRM)
-    - Install Windows Updates silently
+    - Install Windows Updates silently (no reboot; Packer restarts the VM
+      with the windows-restart provisioner before Salt runs)
+    - Install the Salt Minion
     - Configure WinRM for remote management
     - Allow WinRM in Windows Firewall
-    - Reset AutoLogonCount (known issue workaround)
-    - Trigger single reboot at the end
 
     Name:         scripts/windows/windows-setup.ps1
     Author:       Michael Poore (@mpoore)
@@ -16,7 +16,6 @@
 #>
 
 param(
-    [string]$SaltVersion = '',
     [switch]$SkipWindowsUpdate
 )
 
@@ -129,7 +128,7 @@ try {
             Install-Module PSWindowsUpdate -Confirm:$false -Force
             Write-Log "Installing Windows Updates (online)..."
             Get-WindowsUpdate -MicrosoftUpdate -Install -IgnoreUserInput -AcceptAll -IgnoreReboot | Out-File -FilePath 'C:\windowsupdate.log' -Append
-            Write-Log "Windows Updates installed. (Reboot will be forced at end of script)"
+            Write-Log "Windows Updates installed. (Reboot pending; Packer restarts the VM before Salt provisioning)"
         }
         catch {
             Write-LogException -Context "Online Windows Update failed. Continuing build..." -ErrorRecord $_
@@ -139,7 +138,6 @@ try {
     ### --- Salt Minion Installation --- ###
     $bootstrapUrl  = "https://raw.githubusercontent.com/saltstack/salt-bootstrap/develop/bootstrap-salt.ps1"
     $bootstrapPath = "C:\install\bootstrap-salt.ps1"
-    $bootstrapArgs = ""
 
     try {
         if (-not (Test-Path -Path "C:\install")) {
@@ -157,11 +155,7 @@ try {
 
         try {
             Write-Log "Executing bootstrap-salt.ps1..."
-            if ($SaltVersion) {
-                Write-Log "Setting Salt version as: ${SaltVersion}"
-                $bootstrapArgs += "${SaltVersion}"
-            }
-            powershell.exe -ExecutionPolicy Bypass -File $bootstrapPath $bootstrapArgs
+            powershell.exe -ExecutionPolicy Bypass -File $bootstrapPath
             if ($LASTEXITCODE -ne 0) {
                 throw "bootstrap-salt.ps1 exited with code $LASTEXITCODE"
             }

@@ -67,30 +67,6 @@ variable "build_password_encrypted" {
     sensitive   = true
     default     = ""
 }
-variable "build_configmgmt_user" {
-    type        = string
-    description = "Name of the user to be used by Configuration Management tooling"
-    sensitive   = true
-    default     = ""
-}
-variable "build_configmgmt_key" {
-    type        = string
-    description = "SSH key for the Configuration Management tooling user"
-    sensitive   = true
-    default     = ""
-}
-variable "rhsm_user" {
-    type        = string
-    description = "RedHat Subscription Manager username"
-    sensitive   = true
-    default     = ""
-}
-variable "rhsm_pass" {
-    type        = string
-    description = "RedHat Subscription Manager password"
-    sensitive   = true
-    default     = ""
-}
 
 # -------------------------------------------------------------------------- #
 # 2. VMware vCenter Configuration
@@ -377,9 +353,9 @@ variable "inline_cmds" {
     description = "List of OS commands to execute"
     default     = []
 }
-variable "salt_version" {
+variable "salt_master" {
     type        = string
-    description = "The version of the Salt Minion to install / pin, e.g. 3006.23"
+    description = "The Salt Master to configure in the Minion"
     default     = ""
 }
 variable "state_files" {
@@ -425,11 +401,6 @@ variable "build_branch" {
 variable "build_pkiserver" {
     type        = string
     description = "Base URL for acquiring SSL certificates"
-    default     = ""
-}
-variable "winupdate_source" {
-    type        = string
-    description = "Base URL of the offline Windows Update repository (e.g. http://winupdate.example.com). Empty means use online Windows Update."
     default     = ""
 }
 variable "skip_windows_update" {

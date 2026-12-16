@@ -87,35 +87,51 @@ services --enabled=NetworkManager,sshd
 skipx
 
 ### Packages selection.
+### Everything the build and the Salt Minion need is installed here, from the
+### DVD, so %post does not depend on the distribution's online repos (not
+### available on RHEL until it is registered, and mirrors can be unreliable).
 %packages --ignoremissing --excludedocs
 @core
 -iwl*firmware
+sudo
+open-vm-tools
+perl
+# Salt Minion dependencies
+dmidecode
+openssl
+pciutils
+which
+# Extra packages (build_guestos_packages)
+%{ for package in split(" ", build_guestos_packages) ~}
+%{ if package != "" ~}
+${package}
+%{ endif ~}
+%{ endfor ~}
 %end
 
 ### Post-installation commands.
-%post
-dnf makecache
-dnf install epel-release -y
-dnf makecache
-dnf install -y sudo open-vm-tools perl
+### --erroronfail stops the installation if this script exits non-zero. Only
+### the final Salt Minion check sets the exit status: anything else that fails
+### is recorded in /root/ks-post.log but does not stop the build.
+%post --erroronfail --log=/root/ks-post.log
+### Enable EPEL
+dnf install -y epel-release
 
-### Install extra packages
-%{ if build_guestos_packages != "" ~}
-dnf install -y ${build_guestos_packages}
-%{ endif ~}
-
-### Install Salt Minion
-curl -fsSL https://github.com/saltstack/salt-install-guide/releases/latest/download/salt.repo | tee /etc/yum.repos.d/salt.repo
-dnf clean expire-cache
-%{ if salt_version != "" ~}
-dnf install -y salt-minion-${salt_version}
-%{ else ~}
-dnf install -y salt-minion
-%{ endif ~}
+### Install the latest Salt Minion from the Salt Project repo only (its
+### dependencies were installed from the DVD above); retried in case of a
+### transient failure.
+curl -fsSL --retry 5 https://github.com/saltstack/salt-install-guide/releases/latest/download/salt.repo -o /etc/yum.repos.d/salt.repo
+for attempt in 1 2 3; do
+  dnf install -y --disablerepo='*' --enablerepo=salt-repo-latest salt-minion && break
+  sleep 30
+done
 
 ### Configure sudoers
 echo "${build_username} ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers.d/${build_username}
 sed -i "s/^.*requiretty/#Defaults requiretty/" /etc/sudoers
+
+### Fail the installation if the Salt Minion did not install
+rpm -q salt salt-minion
 %end
 
 ### Reboot after the installation is complete.

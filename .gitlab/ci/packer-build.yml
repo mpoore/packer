@@ -4,6 +4,9 @@ variables:
 .packer_build:
   stage: build
   image: $PACKER_CI_IMAGE
+  # Windows Server 2019 builds (core + desktop in one job) can run for hours.
+  # The runner's maximum timeout still caps this.
+  timeout: 3h
   before_script:
     - .gitlab/ci/report-image-info.sh "$PACKER_CI_IMAGE"
     - export PKR_VAR_vcenter_username="$vcenter_username"
@@ -14,17 +17,29 @@ variables:
     - export PKR_VAR_build_password_encrypted="$(openssl passwd -6 -stdin <<< "$build_password")"
     - export PKR_VAR_rhsm_key="$rhsm_key"
     - export PKR_VAR_rhsm_org="$rhsm_org"
-    - export PKR_VAR_rhsm_user="$rhsm_user"
-    - export PKR_VAR_rhsm_pass="$rhsm_pass"
     - export PKR_VAR_salt_master="$salt_master"
-    - export PKR_VAR_salt_version="$salt_version"
     - export PKR_VAR_skip_windows_update="$skip_windows_update"
     - export PKR_VAR_vcenter_server="$vcenter_server"
     - export PKR_VAR_vcenter_datacenter="$vcenter_datacenter"
     - export PKR_VAR_vcenter_cluster="$vcenter_cluster"
     - export PKR_VAR_vcenter_folder="$vcenter_folder"
     - export PKR_VAR_vcenter_datastore="$vcenter_datastore"
-    - export PKR_VAR_vcenter_network="$vcenter_network"
+    # Per-build network: optional File-type CI/CD variable "vcenter_networks"
+    # with one "build=network" line per build (key is the full path, e.g.
+    # vsphere/linux/rhel10, or the short name, e.g. rhel10; '#' comments and
+    # blank lines ignored). Builds not listed fall back to $vcenter_network.
+    - |
+      PKR_VAR_vcenter_network="$vcenter_network"
+      if [ -n "$vcenter_networks" ] && [ -f "$vcenter_networks" ]; then
+        match=$(awk -v full="$BUILD" -v short="$(basename "$BUILD")" '
+          /^[[:space:]]*(#|$)/ { next }
+          { key=$0; sub(/[[:space:]]*=.*/, "", key); sub(/^[[:space:]]*/, "", key)
+            if (key == full || key == short) { sub(/^[^=]*=[[:space:]]*/, ""); sub(/[[:space:]\r]*$/, ""); print; exit } }
+        ' "$vcenter_networks")
+        [ -n "$match" ] && PKR_VAR_vcenter_network="$match"
+      fi
+      export PKR_VAR_vcenter_network
+      echo "vcenter_network for $BUILD: $PKR_VAR_vcenter_network"
     - export PKR_VAR_vcenter_iso_datastore="$vcenter_iso_datastore"
     - export PKR_VAR_vcenter_content_library="$vcenter_content_library"
     - export PKR_VAR_root_pem_files="$root_pem_files"

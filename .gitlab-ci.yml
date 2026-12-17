@@ -24,7 +24,6 @@ include:
   - vsphere/linux/ubuntu2204
   - vsphere/linux/ubuntu2404
   - vsphere/linux/ubuntu2604
-  - vsphere/windows/win2019
   - vsphere/windows/win2022
   - vsphere/windows/win2025
 

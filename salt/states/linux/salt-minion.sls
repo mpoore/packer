@@ -20,6 +20,14 @@
 # Retrieve Salt Master (if supplied)
 {% set salt_master = salt['environ.get']('SALT_MASTER', '') %}
 
+# Retrieve build branch (if supplied)
+{% set build_branch = salt['environ.get']('BUILDBRANCH', 'dev') %}
+{% if build_branch == 'main' %}
+  {% set salt_env = 'prod' %}
+{% else %}
+  {% set salt_env = 'dev' %}
+{% endif %}
+
 # Configure salt-master (if supplied)
 {% if salt_master %}
 salt_master_conf:
@@ -28,6 +36,18 @@ salt_master_conf:
     - contents: |
         master: {{ salt_master }}
     - order: 99990
+{% endif %}
+
+# Configure environment pinning (for dev and main only)
+{% if build_branch in ['dev', 'main'] %}
+salt_env_conf:
+  file.managed:
+    - name: {{ minion_path }}/minion.d/env.conf
+    - contents: |
+        saltenv: {{ salt_env }}
+        pillarenv: {{ salt_env }}
+        lock_saltenv: True
+    - order: 99989
 {% endif %}
 
 # Create systemd override directory for salt-minion
